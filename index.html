@@ -38,6 +38,22 @@ h3{font:700 23px/1.35 var(--serif);letter-spacing:.045em}
 #nav-toggle{display:none}
 .hero{position:relative;isolation:isolate;min-height:clamp(520px,48vw,690px);display:flex;align-items:center;background:#35261e;color:white;overflow:hidden}
 .hero img,.hero:after{position:absolute;inset:0;width:100%;height:100%;z-index:-2}.hero img{object-position:center 55%}.hero:after{content:"";z-index:-1;background:linear-gradient(90deg,#21150ff5 0%,#21150fd9 26%,#21150f65 60%,#21150f24 100%)}
+.hero .wrap{position:relative;z-index:1}.hero-meta{z-index:1}
+.crowd{position:absolute;left:0;right:0;bottom:0;height:140px;z-index:0;pointer-events:none;overflow:hidden}
+.crowd::after{content:"";position:absolute;left:0;right:0;bottom:8px;height:1px;background:linear-gradient(90deg,transparent,#eec38c4d 20%,#eec38c4d 80%,transparent)}
+.walker{position:absolute;left:0;bottom:8px;width:calc(40px*var(--s));height:calc(100px*var(--s));color:#f7e8d7;opacity:var(--o);animation:walk-across var(--d) linear var(--delay) infinite;will-change:transform}
+.walker.back{animation-name:walk-back}
+.walker svg{display:block;width:100%;height:100%;overflow:visible;animation:bob calc(var(--step)/2) ease-in-out infinite alternate}
+.walker .limb{animation:swing var(--step) ease-in-out infinite alternate}
+.walker .leg{transform-origin:20px 56px}.walker .arm{transform-origin:20px 27px}
+.walker .rear{opacity:.6}
+.crowd.paused .walker,.crowd.paused .walker svg,.crowd.paused .limb{animation-play-state:paused}
+@keyframes walk-across{from{transform:translateX(-70px)}to{transform:translateX(var(--w))}}
+@keyframes walk-back{from{transform:translateX(var(--w))}to{transform:translateX(-70px)}}
+@keyframes swing{from{transform:rotate(var(--a))}to{transform:rotate(calc(var(--a)*-1))}}
+@keyframes bob{to{transform:translateY(-2px)}}
+@media(max-width:620px){.crowd{height:105px}}
+@media(prefers-reduced-motion:reduce){.walker{transform:translateX(var(--x))}}
 .hero .wrap{padding-block:74px}.hero .kicker{color:var(--gold)}
 h1{font:900 clamp(48px,6.4vw,97px)/1.16 var(--serif);letter-spacing:.035em}.hero h1 span{display:block;color:var(--gold)}.hero p{margin:23px 0 28px;color:#f7e8d7;font-size:clamp(14px,1.4vw,17px);letter-spacing:.045em;max-width:31em}
 .actions{display:flex;flex-wrap:wrap;gap:12px}.hero .btn{padding-inline:24px}
@@ -99,6 +115,7 @@ body:has(dialog[open]) .fab{display:none}
   <!-- 品牌主視覺與故事 -->
   <section class="hero" aria-labelledby="hero-title">
     <img src="https://i.postimg.cc/j2YmMLV1/Chat-GPT-Image-2026nian8yue9ri-xia-wu06-20-57.png" alt="" fetchpriority="high">
+    <div class="crowd" id="crowd" aria-hidden="true"></div>
     <div class="wrap">
       <div class="kicker">WA SEN · 手作鍋貼專門店</div>
       <h1 id="hero-title">一口金黃，<span>滿口鮮香。</span></h1>
@@ -480,6 +497,43 @@ get('gift-price').textContent = price(products.get('gift').price);
 renderMenu(tabs[0]);
 renderStore('flagship');
 renderCart();
+// 主視覺：人來人往的行人剪影動畫
+function buildCrowd() {
+  const crowd = get('crowd');
+  if (!crowd) return;
+  const width = crowd.clientWidth;
+  const count = Math.max(4, Math.min(14, Math.round(width / 105)));
+  const rnd = (min, max) => min + Math.random() * (max - min);
+  const limb = (cls, angle, shape) => `<g class="limb ${cls}" style="--a:${angle}deg">${shape}</g>`;
+  const leg = '<rect x="16" y="54" width="8" height="46" rx="4"/>';
+  const arm = extra => `<rect x="17" y="25" width="6" height="29" rx="3"/>${extra}`;
+  crowd.style.setProperty('--w', `${width + 70}px`);
+  let html = '';
+  for (let i = 0; i < count; i++) {
+    const kind = Math.random();
+    const kid = kind < .12;
+    const bag = !kid && kind > .55 && kind < .8 ? '<rect x="13" y="50" width="14" height="15" rx="2"/>' : '';
+    const hat = !kid && kind >= .8 ? '<rect x="9" y="3" width="22" height="3" rx="1.5"/><rect x="13" y="-3" width="14" height="8" rx="2"/>' : '';
+    const dress = !kid && kind >= .12 && kind < .35 ? '<path d="M13 48 6 72h28l-7-24z"/>' : '';
+    const back = Math.random() < .5;
+    const scale = kid ? rnd(.55, .62) : rnd(.82, 1.05);
+    const step = rnd(.95, 1.25) / (kid ? 1.3 : 1);
+    const speed = rnd(38, 62) * (kid ? 1.15 : 1);
+    const duration = (width + 140) / speed;
+    const body = `${limb('arm rear', 20, arm(''))}${limb('leg rear', -24, leg)}<rect x="12" y="22" width="16" height="36" rx="7"/>${dress}${limb('leg', 24, leg)}${limb('arm', -20, arm(bag))}<circle cx="20" cy="12" r="8"/>${hat}`;
+    html += `<div class="walker${back ? ' back' : ''}" style="--s:${scale.toFixed(2)};--o:${rnd(.38, .62).toFixed(2)};--d:${duration.toFixed(1)}s;--delay:${(-rnd(0, duration)).toFixed(1)}s;--step:${step.toFixed(2)}s;--x:${Math.round(rnd(0, width - 40))}px;z-index:${Math.round(scale * 10)}"><svg viewBox="0 0 40 100" fill="currentColor"><g${back ? ' transform="matrix(-1 0 0 1 40 0)"' : ''}>${body}</g></svg></div>`;
+  }
+  crowd.innerHTML = html;
+}
+buildCrowd();
+let crowdWidth = get('crowd').clientWidth;
+addEventListener('resize', () => {
+  const w = get('crowd').clientWidth;
+  if (Math.abs(w - crowdWidth) > 80) { crowdWidth = w; buildCrowd(); }
+});
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(([entry]) => get('crowd').classList.toggle('paused', !entry.isIntersecting)).observe(get('crowd'));
+}
 document.addEventListener('DOMContentLoaded', icons);
 </script>
 </body>
