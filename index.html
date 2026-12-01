@@ -53,6 +53,10 @@ h3{font:700 23px/1.35 var(--serif);letter-spacing:.045em}
 @keyframes swing{from{transform:rotate(var(--a))}to{transform:rotate(calc(var(--a)*-1))}}
 @keyframes bob{to{transform:translateY(-2px)}}
 @media(max-width:620px){.crowd{height:105px}}
+.street3d{position:absolute;left:0;bottom:0;width:100%;height:clamp(230px,46%,340px);z-index:0;pointer-events:none;display:none;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 32%);mask-image:linear-gradient(to bottom,transparent,#000 32%)}
+.hero.has-3d .street3d{display:block}.hero.has-3d .crowd{display:none}
+@media(max-width:620px){.street3d{height:175px}}
+
 @media(prefers-reduced-motion:reduce){.walker{transform:translateX(var(--x))}}
 .hero .wrap{padding-block:74px}.hero .kicker{color:var(--gold)}
 h1{font:900 clamp(48px,6.4vw,97px)/1.16 var(--serif);letter-spacing:.035em}.hero h1 span{display:block;color:var(--gold)}.hero p{margin:23px 0 28px;color:#f7e8d7;font-size:clamp(14px,1.4vw,17px);letter-spacing:.045em;max-width:31em}
@@ -116,6 +120,7 @@ body:has(dialog[open]) .fab{display:none}
   <section class="hero" aria-labelledby="hero-title">
     <img src="https://i.postimg.cc/j2YmMLV1/Chat-GPT-Image-2026nian8yue9ri-xia-wu06-20-57.png" alt="" fetchpriority="high">
     <div class="crowd" id="crowd" aria-hidden="true"></div>
+    <canvas class="street3d" id="street3d" aria-hidden="true"></canvas>
     <div class="wrap">
       <div class="kicker">WA SEN · 手作鍋貼專門店</div>
       <h1 id="hero-title">一口金黃，<span>滿口鮮香。</span></h1>
@@ -497,6 +502,9 @@ get('gift-price').textContent = price(products.get('gift').price);
 renderMenu(tabs[0]);
 renderStore('flagship');
 renderCart();
+// 支援 WebGL 時改用 3D 街景（載入失敗會自動退回平面剪影動畫）
+try { if (document.createElement('canvas').getContext('webgl2')) get('street3d').closest('.hero').classList.add('has-3d'); } catch (e) {}
+
 // 主視覺：人來人往的行人剪影動畫
 function buildCrowd() {
   const crowd = get('crowd');
@@ -535,6 +543,248 @@ if ('IntersectionObserver' in window) {
   new IntersectionObserver(([entry]) => get('crowd').classList.toggle('paused', !entry.isIntersecting)).observe(get('crowd'));
 }
 document.addEventListener('DOMContentLoaded', icons);
+</script>
+<script type="module">
+// 主視覺：3D 街景，行人來來往往並走進和煎店門
+const canvas = document.getElementById('street3d');
+const hero = canvas && canvas.closest('.hero');
+try {
+  const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(34, 2, 0.1, 60);
+  camera.position.set(0, 2.5, 9);
+  camera.lookAt(0, 1.75, 0);
+
+  scene.add(new THREE.HemisphereLight(0xfff1dc, 0x3a2a20, 1.5));
+  const sun = new THREE.DirectionalLight(0xffe2bd, 2.2);
+  sun.position.set(-5, 9, 7);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 8, bottom: -4, near: 1, far: 30 });
+  sun.shadow.radius = 4;
+  scene.add(sun);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 20), new THREE.ShadowMaterial({ opacity: .32 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: .85, flatShading: true, ...extra });
+  const box = (w, h, d, material) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material); m.castShadow = m.receiveShadow = true; return m; };
+  const textTexture = (w, h, draw) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    draw(c.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  };
+  const serif = '"Noto Serif TC", Georgia, serif';
+
+  // ---- 店面 ----
+  const FACADE_Z = -2.6, DOOR_W = 1.35, DOOR_H = 2.25;
+  const shop = new THREE.Group();
+  scene.add(shop);
+  let doorX = 0, shopW = 4.6;
+  const noren = [];
+  function buildShop(narrow) {
+    shop.clear(); noren.length = 0;
+    shopW = narrow ? 3.3 : 4.8;
+    const wood = mat(0x3b2519), trim = mat(0x8a5a36), dark = new THREE.MeshBasicMaterial({ color: 0x140b07 });
+    const H = 4.6, D = .35, doorLocal = narrow ? -.55 : -1.05;
+    const leftW = shopW / 2 + doorLocal - DOOR_W / 2, rightW = shopW / 2 - doorLocal - DOOR_W / 2;
+    const left = box(leftW, H, D, wood); left.position.set(-shopW / 2 + leftW / 2, H / 2, 0);
+    const right = box(rightW, H, D, wood); right.position.set(shopW / 2 - rightW / 2, H / 2, 0);
+    const header = box(DOOR_W, H - DOOR_H, D, wood); header.position.set(doorLocal, DOOR_H + (H - DOOR_H) / 2, 0);
+    shop.add(left, right, header);
+    // 側牆與屋頂，讓店面是立體的房子並遮住室內
+    const BD = 3.8;
+    for (const sx of [-1, 1]) { const side = box(.2, H, BD, wood); side.position.set(sx * (shopW / 2 - .1), H / 2, -BD / 2); shop.add(side); }
+    const roof = box(shopW, .2, BD, wood); roof.position.set(0, H - .1, -BD / 2); shop.add(roof);
+    // 室內：暗色空間與暖光
+    const room = new THREE.Mesh(new THREE.BoxGeometry(DOOR_W + .6, DOOR_H + .2, 3.2), new THREE.MeshStandardMaterial({ color: 0x4a2414, side: THREE.BackSide, roughness: 1 }));
+    room.position.set(doorLocal, (DOOR_H + .2) / 2, -1.75);
+    shop.add(room);
+    const glow = new THREE.PointLight(0xffb36b, 6, 6, 1.6); glow.position.set(doorLocal, 1.9, -1.2); shop.add(glow);
+    // 門框與台階
+    const postL = box(.12, DOOR_H, .45, trim); postL.position.set(doorLocal - DOOR_W / 2 - .02, DOOR_H / 2, .05);
+    const postR = postL.clone(); postR.position.x = doorLocal + DOOR_W / 2 + .02;
+    const lintel = box(DOOR_W + .4, .14, .5, trim); lintel.position.set(doorLocal, DOOR_H + .07, .05);
+    const step = box(DOOR_W + .7, .08, .7, mat(0x8d8378)); step.position.set(doorLocal, .04, .45);
+    shop.add(postL, postR, lintel, step);
+    // 暖簾
+    const panels = 3, pw = DOOR_W / panels;
+    for (let i = 0; i < panels; i++) {
+      const tex = textTexture(128, 160, (g, w, h) => {
+        g.fillStyle = '#a84025'; g.fillRect(0, 0, w, h);
+        g.fillStyle = '#f7e8d7'; g.font = `700 ${w * .62}px ${serif}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        if (i === 1) { g.fillText('和', w / 2, h * .3); g.fillText('煎', w / 2, h * .72); }
+        else { g.fillRect(w * .46, h * .12, w * .08, h * .76); }
+      });
+      const cloth = new THREE.Mesh(new THREE.PlaneGeometry(pw - .03, .78), new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 1 }));
+      cloth.geometry.translate(0, -.39, 0);
+      const pivot = new THREE.Group(); pivot.position.set(doorLocal - DOOR_W / 2 + pw * (i + .5), DOOR_H, .2);
+      pivot.add(cloth); cloth.castShadow = true; shop.add(pivot); noren.push(pivot);
+    }
+    // 招牌
+    const signTex = textTexture(512, 128, (g, w, h) => {
+      g.fillStyle = '#2a1a11'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#eec38c'; g.lineWidth = 6; g.strokeRect(10, 10, w - 20, h - 20);
+      g.fillStyle = '#eec38c'; g.font = `900 64px ${serif}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('和煎 WA SEN', w / 2, h / 2 + 4);
+    });
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(Math.min(shopW - .5, 3.2), .8, .12), [wood, wood, wood, wood, new THREE.MeshStandardMaterial({ map: signTex, roughness: .7 }), wood]);
+    sign.position.set(narrow ? 0 : -.3, 3.25, .25); sign.castShadow = true; shop.add(sign);
+    // 雨遮
+    const awning = box(shopW + .3, .1, 1.1, mat(0x2c1e14)); awning.position.set(0, 2.75, .55); awning.rotation.x = .18; shop.add(awning);
+    // 燈籠
+    const lantern = new THREE.Mesh(new THREE.SphereGeometry(.23, 12, 10), new THREE.MeshStandardMaterial({ color: 0xc4462a, emissive: 0xd2552d, emissiveIntensity: 1.2, flatShading: true }));
+    lantern.scale.y = 1.35; lantern.position.set(doorLocal + DOOR_W / 2 + .42, 2.25, .45); shop.add(lantern);
+    const lanternLight = new THREE.PointLight(0xff8a4c, 2.5, 3.5, 2); lanternLight.position.copy(lantern.position).add(new THREE.Vector3(0, 0, .3)); shop.add(lanternLight);
+    // 窗戶（寬版才有）
+    if (!narrow) {
+      const win = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 1.25), new THREE.MeshStandardMaterial({ color: 0x3a1c10, emissive: 0xf0a35a, emissiveIntensity: .55 }));
+      win.position.set(doorLocal + DOOR_W / 2 + 1.55, 1.55, D / 2 + .01); shop.add(win);
+      for (const x of [-.78, 0, .78]) { const bar = box(.06, 1.3, .06, trim); bar.position.set(win.position.x + x, 1.55, D / 2 + .03); shop.add(bar); }
+      const sill = box(1.75, .08, .2, trim); sill.position.set(win.position.x, .9, D / 2 + .08); shop.add(sill);
+    }
+    shop.userData.doorLocal = doorLocal;
+  }
+
+  // ---- 行人 ----
+  const shirts = [0xa84025, 0xeec38c, 0x5b6b4f, 0x3d5a73, 0xd9c7ad, 0x7b4a6b, 0xc9783f, 0xf4efe6, 0x2f3b45], pantsC = [0x2b2420, 0x3a4552, 0x5e5247, 0x1f2a36, 0x6d6152], skins = [0xf1d1b3, 0xe0b48f, 0xc69172, 0x9b6a4c], hairs = [0x1d1510, 0x3a2a1e, 0x5b4636, 0x777069];
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const capsule = (r, len, material) => { const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 3, 8), material); m.castShadow = true; return m; };
+  function makePerson() {
+    const kid = Math.random() < .14;
+    const shirt = mat(pick(shirts), { transparent: true }), pants = mat(pick(pantsC), { transparent: true }), skin = mat(pick(skins), { transparent: true }), hair = mat(pick(hairs), { transparent: true });
+    const mats = [shirt, pants, skin, hair];
+    const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+    const limb = (x, y, r, len, material) => { const p = new THREE.Group(); p.position.set(x, y, 0); const c = capsule(r, len, material); c.position.y = -len / 2 - r * .6; p.add(c); body.add(p); return p; };
+    const legL = limb(-.1, .88, .085, .66, pants), legR = limb(.1, .88, .085, .66, pants);
+    const torso = capsule(.2, .42, shirt); torso.position.y = 1.18; torso.scale.z = .72; body.add(torso);
+    const armL = limb(-.27, 1.42, .062, .46, shirt), armR = limb(.27, 1.42, .062, .46, shirt);
+    const neck = capsule(.06, .06, skin); neck.position.y = 1.55; body.add(neck);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(.15, 12, 10), skin); head.position.y = 1.72; head.castShadow = true; body.add(head);
+    const hairM = new THREE.Mesh(new THREE.SphereGeometry(.16, 12, 8, 0, Math.PI * 2, 0, Math.PI * .55), hair); hairM.position.set(0, 1.74, -.015); hairM.rotation.x = -.25; body.add(hairM);
+    const r = Math.random();
+    if (!kid && r < .25) { // 提袋
+      const bag = box(.22, .26, .1, mat(pick([0xeec38c, 0xa84025, 0xf4efe6]), { transparent: true })); bag.material.transparent = true; mats.push(bag.material);
+      bag.position.set(.06, -.62, 0); armR.add(bag);
+    } else if (!kid && r < .42) { // 帽子
+      const hatM = mat(pick([0x2c1e14, 0xd9c7ad, 0x3d5a73]), { transparent: true }); mats.push(hatM);
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(.24, .24, .03, 14), hatM), top = new THREE.Mesh(new THREE.CylinderGeometry(.14, .15, .14, 14), hatM);
+      brim.position.y = 1.83; top.position.y = 1.9; brim.castShadow = top.castShadow = true; body.add(brim, top);
+    } else if (!kid && r < .62) { // 裙子
+      const skirt = new THREE.Mesh(new THREE.CylinderGeometry(.19, .32, .5, 10, 1, true), pants); skirt.position.y = .78; skirt.castShadow = true; body.add(skirt);
+    }
+    const s = kid ? .62 : .9 + Math.random() * .16;
+    root.scale.setScalar(s);
+    scene.add(root);
+    return { root, body, legL, legR, armL, armR, mats, kid, speed: (kid ? 1.25 : 1) * (.95 + Math.random() * .45), phase: Math.random() * 6, heading: 0, path: [], opacity: 1 };
+  }
+
+  // ---- 動線 ----
+  let halfW = 8, people = [], targetCount = 8, spawnTimer = 0;
+  const laneZ = () => -1.3 + Math.random() * 2.5;
+  const doorWorldX = () => shop.position.x + shop.userData.doorLocal;
+  function setOpacity(p, o) { p.opacity = o; for (const m of p.mats) m.opacity = o; p.root.visible = o > .01; }
+  function spawn(initial) {
+    const p = makePerson(), z = laneZ(), dir = Math.random() < .5 ? 1 : -1, edge = halfW + 1.2, dx = doorWorldX();
+    const r = Math.random();
+    let start;
+    if (r < .3 && !initial) { // 從店裡走出來
+      start = new THREE.Vector3(dx + (Math.random() - .5) * .3, 0, FACADE_Z - 1.6);
+      p.path = [{ x: dx, z: FACADE_Z + .6 }, { x: dx + dir * .9, z }, { x: dir * edge, z }];
+      setOpacity(p, 0); p.fadeIn = true;
+    } else if (r < .65) { // 走進店裡
+      const from = initial ? (Math.random() * 2 - 1) * halfW : -dir * edge;
+      const sideDir = Math.sign(dx - from) || 1;
+      start = new THREE.Vector3(from, 0, z);
+      p.path = [{ x: dx - sideDir * .9, z }, { x: dx, z: FACADE_Z + .7 }, { x: dx, z: FACADE_Z - 2 }];
+    } else { // 路過
+      const from = initial ? (Math.random() * 2 - 1) * halfW : -dir * edge;
+      start = new THREE.Vector3(from, 0, z);
+      p.path = [{ x: dir * edge, z }];
+    }
+    p.root.position.copy(start);
+    const t = p.path[0]; p.heading = Math.atan2(t.x - start.x, t.z - start.z);
+    p.root.rotation.y = p.heading;
+    people.push(p);
+  }
+  function removePerson(p) {
+    scene.remove(p.root);
+    p.root.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    for (const m of p.mats) m.dispose();
+  }
+
+  function layout() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+    const narrow = w < 700;
+    camera.position.set(0, narrow ? 2.4 : 2.5, narrow ? 11.5 : 9);
+    camera.lookAt(0, narrow ? 1.9 : 1.75, 0);
+    halfW = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect * camera.position.z;
+    buildShop(narrow);
+    shop.position.set(halfW - shopW / 2 - (narrow ? .2 : 1), 0, FACADE_Z);
+    targetCount = Math.max(4, Math.min(11, Math.round(w / 120)));
+    people.forEach(removePerson); people = [];
+    for (let i = 0; i < targetCount; i++) spawn(true);
+  }
+
+  const angleDiff = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+  function update(dt, t) {
+    for (const pivot of noren) pivot.rotation.x = Math.sin(t * 1.3 + pivot.position.x * 3) * .07;
+    spawnTimer -= dt;
+    if (people.length < targetCount && spawnTimer <= 0) { spawn(false); spawnTimer = .8 + Math.random() * 1.8; }
+    for (const p of [...people]) {
+      const target = p.path[0], pos = p.root.position;
+      const want = Math.atan2(target.x - pos.x, target.z - pos.z);
+      p.heading += angleDiff(p.heading, want) * Math.min(1, dt * 5);
+      p.root.rotation.y = p.heading;
+      const v = p.speed * (p.root.scale.x < .7 ? .8 : 1);
+      pos.x += Math.sin(p.heading) * v * dt; pos.z += Math.cos(p.heading) * v * dt;
+      p.phase += dt * v * 5.2;
+      const sw = Math.sin(p.phase);
+      p.legL.rotation.x = sw * .55; p.legR.rotation.x = -sw * .55;
+      p.armL.rotation.x = -sw * .45; p.armR.rotation.x = sw * .45;
+      p.body.position.y = Math.abs(Math.cos(p.phase)) * .035;
+      if (Math.hypot(target.x - pos.x, target.z - pos.z) < .3) p.path.shift();
+      // 進出店門時淡入淡出
+      if (pos.z < FACADE_Z) setOpacity(p, Math.max(0, Math.min(1, 1 - (FACADE_Z - pos.z) / 1.3)));
+      else if (p.fadeIn) { setOpacity(p, 1); p.fadeIn = false; }
+      const gone = !p.path.length || (pos.z < FACADE_Z - 1.4 && p.path.length === 1 && p.path[0].z < FACADE_Z);
+      if (gone) { people.splice(people.indexOf(p), 1); removePerson(p); }
+    }
+  }
+
+  let running = false, last = 0, visible = true;
+  function frame(now) {
+    if (!running) return;
+    const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+    update(dt, now / 1000);
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  function start() { if (running || reduceMotion || !visible) return; running = true; last = performance.now(); requestAnimationFrame(frame); }
+  function stop() { running = false; }
+
+  layout();
+  if (reduceMotion) { update(0, 0); renderer.render(scene, camera); }
+  let resizeTimer;
+  new ResizeObserver(() => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { layout(); if (!running) renderer.render(scene, camera); }, 150); }).observe(canvas);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }).observe(canvas);
+  document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+  if (document.fonts) document.fonts.ready.then(() => { layout(); if (!running) renderer.render(scene, camera); });
+  start();
+} catch (err) {
+  console.warn('3D 街景無法載入，改用平面動畫。', err);
+  hero && hero.classList.remove('has-3d');
+}
 </script>
 </body>
 </html>
