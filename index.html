@@ -94,6 +94,10 @@ dialog::backdrop{background:#1c130db5}dialog.drawer{margin:0 0 0 auto;height:100
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.form-grid label{display:grid;gap:4px;font-size:13px;font-weight:600}.span{grid-column:1/-1}
 input,select{width:100%;min-height:43px;border:1px solid #bcae9e;border-radius:4px;padding:7px 10px;background:#fff;color:var(--ink)}
 [hidden]{display:none!important}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.order-error{margin:0 0 14px;padding:10px 13px;border-radius:5px;background:#fbe3dc;color:#8a2a14;font-weight:700}
+.order-result-items{margin:10px 0 0;padding-left:1.2em;color:var(--muted)}
+#order-submit[aria-busy="true"]{opacity:.7;cursor:progress}
 .toast{position:fixed;z-index:20;bottom:calc(88px + env(safe-area-inset-bottom));right:18px;max-width:calc(100% - 36px);pointer-events:none;color:white;background:#2c211a;border-radius:5px}.toast:not(:empty){padding:11px 16px}
 .fab{position:fixed;z-index:15;right:calc(22px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:9px;min-height:54px;padding:0 22px 0 18px;border-radius:999px;background:var(--rust);color:#fff;font-weight:700;letter-spacing:.06em;box-shadow:0 10px 26px #2c1e1447,0 2px 6px #2c1e1433;transition:background .2s,transform .2s,box-shadow .2s}
 .fab:hover{background:#87321c;transform:translateY(-2px);box-shadow:0 14px 30px #2c1e1452,0 3px 8px #2c1e1438}
@@ -234,7 +238,7 @@ body:has(dialog[open]) .fab{display:none}
 <dialog id="checkout" aria-labelledby="checkout-title">
   <div class="dialog-head"><h2 id="checkout-title">確認訂單</h2><button type="button" data-close class="icon" aria-label="關閉結帳">×</button></div>
   <form id="order-form">
-    <p class="note">此為模擬結帳。請填測試資料，送出後會在畫面顯示訂單編號。</p>
+    <p class="note" id="checkout-note">此為模擬結帳。請填測試資料，送出後會在畫面顯示訂單編號。</p>
     <ul id="order-preview" aria-label="訂單商品"></ul>
     <div class="form-grid">
       <label>取餐方式<select id="fulfillment" name="fulfillment" required><option>外帶</option><option>內用</option><option>宅配</option></select></label>
@@ -243,22 +247,25 @@ body:has(dialog[open]) .fab{display:none}
       <label>聯絡電話<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="25" pattern="\+?[0-9][0-9\s\(\)\-]{7,24}" required></label>
       <label class="span">電子郵件（選填）<input type="email" name="email" autocomplete="email" maxlength="120"></label>
       <label class="span" id="address-field" hidden>宅配地址<input id="delivery-address" name="address" autocomplete="street-address" maxlength="180" disabled></label>
+      <label class="span">備註（選填）<input name="note" maxlength="200" placeholder="例如：取餐時間、醬料需求"></label>
+      <label class="hp" aria-hidden="true">網站<input name="website" tabindex="-1" autocomplete="off"></label>
     </div>
     <p id="delivery-note" class="note" hidden>示範宅配運費為 NT$0。</p>
     <p style="margin:10px 0 15px">應付金額 <strong id="order-total" class="price"></strong></p>
-    <div class="actions"><button type="button" id="back-to-cart" class="btn outline">返回購物車</button><button type="submit" class="btn">確認送出</button></div>
+    <p id="order-error" class="order-error" role="alert" hidden></p>
+    <div class="actions"><button type="button" id="back-to-cart" class="btn outline">返回購物車</button><button type="submit" class="btn" id="order-submit">確認送出</button></div>
   </form>
 </dialog>
 
 <dialog id="success" aria-labelledby="success-title">
   <div class="dialog-head"><h2 id="success-title">訂單已建立</h2><button type="button" data-close class="icon" aria-label="關閉訂單成功訊息">×</button></div>
-  <p id="order-result"></p><p class="note" style="margin:9px 0 18px">這是模擬訂單，僅在此畫面顯示。</p>
+  <p id="order-result"></p><ul id="order-result-items" class="order-result-items"></ul><p class="note" id="success-note" style="margin:9px 0 18px">這是模擬訂單，僅在此畫面顯示。</p>
   <button type="button" data-close class="btn">繼續逛逛</button>
 </dialog>
 
 <dialog id="privacy" aria-labelledby="privacy-title">
   <div class="dialog-head"><h2 id="privacy-title">隱私權政策</h2><button type="button" data-close class="icon" aria-label="關閉隱私權政策">×</button></div>
-  <p>本示範頁的購物車以瀏覽器儲存功能保留商品與數量。結帳與訂閱表單只在當前頁面處理，提交後會清除表單內容。頁面載入時會向外部服務請求圖片、字體、圖示、樣式與地圖，這些請求受各服務的隱私權政策規範。</p>
+  <p>購物車以瀏覽器儲存功能保留商品與數量。送出訂單時，您填寫的姓名、電話、Email、地址、備註與訂購商品會傳送到本店的 Google 試算表（透過 Google Apps Script），僅用於處理訂單與聯繫取餐；電子報表單只在當前頁面處理。頁面載入時會向外部服務請求圖片、字體、圖示、樣式與地圖，這些請求受各服務的隱私權政策規範。</p>
 </dialog>
 <a class="fab" href="https://calendar.app.google/wsN1B29VSBhUC5jr8" target="_blank" rel="noopener noreferrer" aria-label="線上預約（在新分頁開啟 Google 日曆預約頁）"><span class="fallback" aria-hidden="true">📅</span><i data-lucide="calendar-check" aria-hidden="true"></i>線上預約</a>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -296,6 +303,8 @@ const currency = new Intl.NumberFormat('zh-TW');
 const price = value => 'NT$' + currency.format(value);
 const icons = () => window.lucide?.createIcons();
 const storageKey = 'wa-sen-cart-v1';
+// Google Apps Script 網頁應用程式網址（部署後貼上，結尾為 /exec）。留空則維持模擬結帳。
+const ORDER_ENDPOINT = '';
 const cart = new Map();
 let previousFocus;
 let toastTimer;
@@ -465,6 +474,7 @@ get('checkout-open').addEventListener('click', () => {
   get('order-preview').innerHTML = [...cart].map(([id, quantity]) =>
     `<li>${products.get(id).name} × ${quantity}</li>`).join('');
   get('order-total').textContent = price(total());
+  showOrderError('');
   updateFulfillment();
   get('cart').close();
   showDialog(get('checkout'));
@@ -473,19 +483,83 @@ get('back-to-cart').addEventListener('click', () => {
   get('checkout').close();
   showDialog(get('cart'));
 });
-get('order-form').addEventListener('submit', event => {
-  event.preventDefault();
-  if (!cart.size) return;
-  const delivery = get('fulfillment').value === '宅配';
-  const mode = delivery ? '宅配' : get('fulfillment').value + ' · ' + get('pickup').value;
-  const orderId = 'WS-' + Date.now().toString(36).toUpperCase();
-  get('order-result').textContent = orderId + ' · ' + mode + ' · ' + price(total());
+function newOrderKey() {
+  return crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+}
+let pendingOrderKey = newOrderKey();
+function showOrderError(message) {
+  const box = get('order-error');
+  box.textContent = message;
+  box.hidden = !message;
+}
+async function sendOrder(payload) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
+  try {
+    // 使用 text/plain 避免瀏覽器預檢請求（Apps Script 不支援 OPTIONS）
+    const response = await fetch(ORDER_ENDPOINT, { method: 'POST', body: JSON.stringify(payload), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: controller.signal });
+    const data = await response.json();
+    if (!data.ok) throw Object.assign(new Error(data.error || '訂單送出失敗，請稍後再試。'), { fromServer: true });
+    return data;
+  } catch (error) {
+    if (error.fromServer) throw error;
+    if (error.name === 'AbortError') throw new Error('連線逾時，請確認網路後再試一次。');
+    if (!navigator.onLine) throw new Error('目前沒有網路連線，請連線後再送出。');
+    throw new Error('無法連線到訂單系統，請稍後再試或直接來電訂購。');
+  } finally {
+    clearTimeout(timer);
+  }
+}
+function finishOrder(form, text, items, note) {
+  get('order-result').textContent = text;
+  get('order-result-items').innerHTML = items.map(item => `<li>${item.name} × ${item.quantity}　${price(item.subtotal)}</li>`).join('');
+  get('success-note').textContent = note;
   cart.clear();
   saveCart();
-  event.currentTarget.reset();
+  form.reset();
   updateFulfillment();
+  pendingOrderKey = newOrderKey();
   get('checkout').close();
   showDialog(get('success'));
+}
+get('order-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const submit = get('order-submit');
+  if (!cart.size || submit.getAttribute('aria-busy') === 'true') return;
+  showOrderError('');
+  const delivery = get('fulfillment').value === '宅配';
+  const mode = delivery ? '宅配' : get('fulfillment').value + ' · ' + get('pickup').value;
+  const items = [...cart].map(([id, quantity]) => ({ id, quantity, name: products.get(id).name, subtotal: products.get(id).price * quantity }));
+  if (!ORDER_ENDPOINT) {
+    finishOrder(form, 'WS-' + Date.now().toString(36).toUpperCase() + ' · ' + mode + ' · ' + price(total()), items, '這是模擬訂單，僅在此畫面顯示。');
+    return;
+  }
+  const fields = new FormData(form);
+  const payload = {
+    key: pendingOrderKey,
+    items: items.map(({ id, quantity }) => ({ id, quantity })),
+    fulfillment: get('fulfillment').value,
+    pickup: delivery ? '' : get('pickup').value,
+    name: fields.get('name'), phone: fields.get('phone'), email: fields.get('email') || '',
+    address: delivery ? fields.get('address') : '', note: fields.get('note') || '',
+    website: fields.get('website') || '', clientTotal: total(),
+    source: matchMedia('(display-mode: standalone)').matches ? 'app' : 'website'
+  };
+  submit.setAttribute('aria-busy', 'true');
+  submit.disabled = true;
+  submit.textContent = '送出中…';
+  try {
+    const result = await sendOrder(payload);
+    finishOrder(form, result.orderId + ' · ' + mode + ' · ' + price(result.total), result.items || items,
+      '門市已收到您的訂單，請記下訂單編號' + (payload.email ? '；若有開啟確認信，會寄到您的信箱。' : '。'));
+  } catch (error) {
+    showOrderError(error.message);
+  } finally {
+    submit.removeAttribute('aria-busy');
+    submit.disabled = false;
+    submit.textContent = '確認送出';
+  }
 });
 get('newsletter').addEventListener('submit', event => {
   event.preventDefault();
@@ -511,6 +585,10 @@ get('gift-price').textContent = price(products.get('gift').price);
 renderMenu(tabs[0]);
 renderStore('flagship');
 renderCart();
+if (ORDER_ENDPOINT) {
+  get('checkout-note').textContent = '填寫聯絡資料後送出，訂單會直接傳送到門市。';
+  get('success-title').textContent = '訂單已送出';
+}
 // 支援 WebGL 時改用 3D 街景（載入失敗會自動退回平面剪影動畫）
 try { if (document.createElement('canvas').getContext('webgl2')) get('street3d').closest('.hero').classList.add('has-3d'); } catch (e) {}
 
