@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="和煎 WA SEN｜每日手包、現點現煎的台式鍋貼。瀏覽菜單、冷凍禮盒與門市資訊。">
 <title>和煎 WA SEN｜手作鍋貼專門店</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#a84025">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="和煎">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script src="https://cdn.tailwindcss.com"></script>
 <script defer src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 <style>
@@ -541,6 +550,10 @@ addEventListener('resize', () => {
 });
 if ('IntersectionObserver' in window) {
   new IntersectionObserver(([entry]) => get('crowd').classList.toggle('paused', !entry.isIntersecting)).observe(get('crowd'));
+}
+// PWA：註冊 Service Worker，支援安裝到主畫面與離線瀏覽
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(err => console.warn('Service Worker 註冊失敗', err)));
 }
 document.addEventListener('DOMContentLoaded', icons);
 </script>
