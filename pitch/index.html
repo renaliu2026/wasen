@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小m總管｜互動提案簡報</title>
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+
+<!-- ======================= 01 開場 ======================= -->
+<section class="slide s-start" data-id="start" data-title="開場">
+  <div class="ground"></div>
+  <div class="sky-cloud" style="top:60px; --s:8; animation-duration:38s; animation-delay:-10s"><i class="pi" data-i="cloud"></i></div>
+  <div class="sky-cloud" style="top:190px; --s:5; animation-duration:52s; animation-delay:-30s"><i class="pi" data-i="cloud"></i></div>
+  <div class="sky-cloud" style="top:330px; --s:6; animation-duration:45s; animation-delay:-2s"><i class="pi" data-i="cloud"></i></div>
+  <div class="float-g bob" style="left:160px; top:520px"><i class="pi" data-i="gummy"></i></div>
+  <div class="float-g bob" style="left:1380px; top:500px; animation-delay:.4s"><i class="pi" data-i="gummy" data-swap="c:p,C:P"></i></div>
+  <div class="float-g bob" style="left:1250px; top:640px; animation-delay:.8s"><i class="pi" data-i="gummy" data-swap="c:b,C:B"></i></div>
+  <div class="float-g bob" style="left:280px; top:660px; animation-delay:.2s"><i class="pi" data-i="gummy" data-swap="c:b,C:B"></i></div>
+  <div class="wrap">
+    <canvas class="logo-px" id="logoPx"></canvas>
+    <h1 class="game-title">小m總管</h1>
+    <p class="game-sub">中小品牌的行銷後台整合系統</p>
+    <div class="press px blink" data-go="next">▶ PRESS START</div>
+  </div>
+  <p class="credit">[組名]｜[成員姓名]　·　指導老師：[姓名]　·　按 → 或 空白鍵 開始</p>
+  <aside class="notes">開場：自我介紹組名與成員。今天流程：<b>問題 → 解法 → 功能 → Demo → 下一步</b>。我們用一個小故事開始。</aside>
+</section>
+
+<!-- ======================= 02 認識小安 ======================= -->
+<section class="slide" data-id="meet" data-title="主角登場">
+  <div class="shop">
+    <div class="wall"></div><div class="floor"></div>
+    <div class="sign px">軟軟糖 <small>QQgummy 網拍店</small></div>
+    <div class="window"></div>
+    <div class="shelf">
+      <div class="row"><div class="jar"></div><div class="jar"></div><div class="jar"></div><div class="jar"></div><div class="jar"></div></div>
+      <div class="row"><div class="jar"></div><div class="jar"></div><div class="jar"></div><div class="jar"></div><div class="jar"></div></div>
+    </div>
+    <div class="counter"></div>
+    <canvas class="spr hero-an bob" data-who="an" data-pose="hold" data-face="happy"></canvas>
+  </div>
+  <div class="speech rbox" style="left:280px; top:200px;" data-step="1">
+    嗨！我是<span class="hl-c">小安</span>，<br>在「軟軟糖」網拍店當店員。
+    <div class="tail" style="left:auto; right:60px"></div>
+  </div>
+  <div class="info-card px" data-step="2">
+    <h4>軟軟糖 QQgummy</h4>
+    台灣水果系列・台灣茶系列<br>每包 12 顆，NT$49<br>
+    品牌標語：<span class="hl">「想事情時，嚼一顆。」</span>
+  </div>
+  <div class="speech rbox" style="left:120px; top:560px; max-width:440px" data-step="3">
+    我的本業很簡單：<br><span class="hl-c">把軟糖好好包裝、準時出貨。</span>
+  </div>
+  <aside class="notes">介紹主角小安：軟糖網拍店的店員。軟軟糖是我們為了測試系統設定的台灣本土軟糖品牌。<b>按 → 逐步出現對話。</b></aside>
+</section>
+
+<!-- ======================= 03 忙不過來 ======================= -->
+<section class="slide" data-id="chaos" data-title="忙不過來">
+  <div class="shop">
+    <div class="wall"></div><div class="floor"></div>
+    <div class="window" style="top:240px"></div>
+    <div class="counter"></div>
+    <canvas class="spr hero-an" id="anChaos" data-who="an" data-pose="idle" data-face="smile"></canvas>
+    <div class="laptop"><i class="pi" data-i="laptop"></i></div>
+    <div class="boxes" id="boxPile"></div>
+  </div>
+
+  <div class="stress-meter px">壓力值 <span id="stressTxt">0%</span>
+    <div class="meter" id="stressMeter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="clock-big px" id="clockBig"><i class="pi" data-i="clock"></i><div id="clockTxt">09:00</div></div>
+
+  <div class="thought rbox" style="left:120px; top:150px" data-step="1">
+    <div class="ttl"><i class="pi" data-i="cart"></i>官網訂單</div>又有 12 筆新訂單要對！
+    <i class="trail" style="right:-30px; bottom:-18px"></i><i class="trail t2" style="right:-48px; bottom:-34px"></i>
+  </div>
+  <div class="thought rbox" style="left:430px; top:120px" data-step="2">
+    <div class="ttl"><i class="pi" data-i="chart"></i>廣告成效</div>ROAS 怎麼掉了？<br>哪支廣告該換？
+    <i class="trail" style="right:20px; bottom:-22px"></i><i class="trail t2" style="right:6px; bottom:-40px"></i>
+  </div>
+  <div class="thought rbox" style="left:1000px; top:130px" data-step="3">
+    <div class="ttl"><i class="pi" data-i="chat"></i>社群貼文</div>FB、IG、Threads<br>今天都還沒發…
+    <i class="trail" style="left:10px; bottom:-22px"></i><i class="trail t2" style="left:-8px; bottom:-38px"></i>
+  </div>
+  <div class="thought rbox" style="left:1130px; top:330px" data-step="4">
+    <div class="ttl"><i class="pi" data-i="gift"></i>抽獎活動</div>17 則留言要<br>一則一則對…
+    <i class="trail" style="left:-26px; bottom:30px"></i><i class="trail t2" style="left:-44px; bottom:18px"></i>
+  </div>
+  <div class="thought rbox" style="left:110px; top:380px" data-step="5">
+    <div class="ttl"><i class="pi" data-i="line"></i>LINE 訊息</div>「芒果小花還有貨嗎？」<br>還有 9 則沒回！
+    <i class="trail" style="right:-28px; top:20px"></i><i class="trail t2" style="right:-46px; top:8px"></i>
+  </div>
+  <div class="alarm px" id="alarm" data-step="6">根本沒時間包貨、出貨啦！！</div>
+  <aside class="notes">一天的工作：確認官網訂單、看廣告成效、社群發文、抽獎、回 LINE。<b>每按一次 → 多一朵煩惱雲</b>，最後一步出現待出貨箱子堆積。可以點雲朵讓它晃動。</aside>
+</section>
+
+<!-- ======================= 04 痛點 ======================= -->
+<section class="slide s-pain bg-grid" data-id="pain" data-title="痛點">
+  <div class="page-head">
+    <div class="kicker">為什麼需要小m總管</div>
+    <h2 class="big-title">小品牌行銷人的一天</h2>
+  </div>
+  <div class="cols">
+    <div>
+      <div class="timeline">
+        <div class="t px" data-step="1"><b>早上</b>打開廣告後台，一個一個看數據</div>
+        <div class="t px" data-step="2"><b>中午</b>FB、IG、Threads 分別登入發文</div>
+        <div class="t px" data-step="3"><b>下午</b>一則一則回 LINE 訊息</div>
+        <div class="t px" data-step="4"><b>晚上</b>手動整理留言、抽出得獎者</div>
+      </div>
+      <div class="hp px">今天剩下的「包貨出貨時間」<span id="hpTxt" style="float:right">100%</span>
+        <div class="bar"><i id="hpBar"></i></div>
+      </div>
+    </div>
+    <div class="pains">
+      <div class="pain px" data-step="5"><div class="num">1</div><h3>工具分散</h3><p>廣告後台、三個社群、LINE、表單…每天開十幾個分頁</p></div>
+      <div class="pain px" data-step="6"><div class="num">2</div><h3>重複手工</h3><p>同一篇文發三次、留言一則一則對、報表每週重做</p></div>
+      <div class="pain px" data-step="7"><div class="num">3</div><h3>數據散落，很難判斷</h3><p>數字很多，但沒人告訴你「所以這週要做什麼」</p></div>
+    </div>
+  </div>
+  <div class="quote-bar" data-step="8">痛點不在「沒有數據」，而在<em>「數據很多，但沒有人把它變成行動」</em>。</div>
+  <aside class="notes">早上看數據、中午發文、下午回 LINE、晚上抽獎，時間 HP 一路下降。三個痛點：<b>工具分散、重複手工、數據散落很難判斷</b>。</aside>
+</section>
+
+<!-- ======================= 05 找到小m ======================= -->
+<section class="slide s-search" data-id="search" data-title="找到小m總管" data-steps="1">
+  <div class="stars" id="stars"></div>
+  <div class="moon"></div>
+  <div class="desk-an"><canvas class="spr" id="anSearch" data-who="an" data-face="stress"></canvas></div>
+  <div class="browser px">
+    <div class="chrome"><i></i><i></i><i></i><div class="addr">https://www.search.example/</div></div>
+    <div class="page">
+      <div class="search-box"><i class="pi" data-i="search"></i><span id="searchTxt"></span><span class="caret blink"></span></div>
+      <div class="results" id="results" style="visibility:hidden">
+        <div class="result ad glow" id="adResult">
+          <div class="u">贊助・mmanager.example</div>
+          <div class="t"><img src="assets/logo.png" alt="">小m總管｜一個網頁，管理全部行銷工作</div>
+          <div class="d">廣告、社群、LINE、抽獎、圖卡、問卷，一次搞定。資料留在你自己的 Google 雲端硬碟。</div>
+        </div>
+        <div class="result"><div class="u">blog.example › marketing</div><div class="t">小品牌行銷人每天要做的 20 件事</div><div class="d">從廣告報表到社群經營，你是不是也一個人當十個人用…</div></div>
+        <div class="result"><div class="u">forum.example › ecommerce</div><div class="t">網拍店一個人顧，忙不過來怎麼辦？</div><div class="d">分享我的時間管理方法，但說真的工具太多了…</div></div>
+      </div>
+    </div>
+    <div class="incoming" id="incoming">
+      <div class="card px">
+        <img src="assets/logo.png" alt="小m總管">
+        <div style="margin-top:14px">小m總管 邀請你視訊通話</div>
+        <div class="ring blink">● 來電中…</div>
+        <button class="btn lg" data-go="next">接聽</button>
+        <button class="btn white" data-close-incoming>稍後</button>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">小安半夜上網搜尋，看到小m總管的廣告。<b>點廣告</b>會跳出視訊邀請，按「接聽」進入下一頁。</aside>
+</section>
+
+<!-- ======================= 06 視訊 ======================= -->
+<section class="slide s-call" data-id="call" data-title="視訊會議">
+  <div class="call-win">
+    <div class="call-head"><span class="rec blink"></span>小m總管 × 小安｜行銷救援會議<span style="margin-left:auto" id="callTimer">00:00</span></div>
+    <div class="call-grid" id="callGrid"></div>
+    <div class="call-bar"><span class="cb"><i class="pi" data-i="chat" style="--s:2"></i></span><span class="cb"><i class="pi" data-i="phone" style="--s:2"></i></span><span class="cb end">結束</span></div>
+  </div>
+  <div class="subtitle" id="callSub"><b>小m總管：</b>連線中…</div>
+  <button class="btn lg go-btn" data-go="next" id="missionBtn" style="display:none">▶ 出任務！</button>
+  <aside class="notes">視訊連線後，六位專業人士陸續上線。字幕會自動播放，最後按「出任務！」。</aside>
+</section>
+
+<!-- ======================= 07 六格英雄 ======================= -->
+<section class="slide s-heroes" data-id="heroes" data-title="六位英雄">
+  <div class="comic" id="comic"></div>
+  <div class="comic-title">MISSION：拯救小安的行銷日常！</div>
+  <div class="team-shout" data-step="7">交給我們，完全沒問題！<small>— 小m總管 行銷特攻隊 —</small></div>
+  <aside class="notes">六位專家逐格登場（每按一次 → 一格）。<b>點任一格</b>可以看她負責的功能。最後一起喊：交給我們，完全沒問題！</aside>
+</section>
+
+<!-- ======================= 08 解法總覽 ======================= -->
+<section class="slide s-solution bg-grid" data-id="solution" data-title="我們的解法">
+  <div class="page-head">
+    <div class="kicker">我們的解法</div>
+    <h2 class="big-title">一個網頁，管理全部行銷工作</h2>
+  </div>
+  <div class="cols">
+    <div class="mod-map px" id="modMap"></div>
+    <div class="values">
+      <div class="value rbox" data-step="1"><i class="pi" data-i="laptop"></i><h3>打開網頁就能用</h3><p>不用安裝軟體，以企業自己的 Google 帳號登入，協作者一起用。</p></div>
+      <div class="value rbox" data-step="2"><i class="pi" data-i="heart"></i><h3>沒有授權費</h3><p>以 Google Apps Script＋Google 試算表打造，不必再多付一套 SaaS 月費。</p></div>
+      <div class="value rbox" data-step="3"><i class="pi" data-i="box"></i><h3>資料留在自己家</h3><p>所有資料存在企業自己的 Google 雲端硬碟，不存到外部伺服器。</p></div>
+      <div class="value rbox" data-step="4"><i class="pi" data-i="star"></i><h3>以品牌檔案為核心</h3><p>文案、圖卡、回覆都依品牌語氣產生，換品牌只要更新一份。</p></div>
+    </div>
+  </div>
+  <aside class="notes">三大區塊：<b>廣告成效</b>（今日總覽、廣告分析）、<b>社群經營工具</b>（7 個）、<b>設定</b>（品牌檔案、連線設定）。左邊每一列都可以點，直接跳到該功能頁。</aside>
+</section>
+
+<!-- ======================= 09 品牌檔案 ======================= -->
+<section class="slide mod bg-grid" data-id="brand" data-title="品牌檔案">
+  <div class="mod-left">
+    <div class="kicker">設定｜品牌檔案</div>
+    <h2 class="big-title">先認識你的品牌，<br>所有功能都以它為基礎</h2>
+    <ul class="pts">
+      <li data-step="1">建立定位、受眾、語氣與色彩</li>
+      <li data-step="2">文案、圖卡、LINE 回覆都會套用品牌語氣</li>
+      <li data-step="3">換品牌，只要更新這一份</li>
+    </ul>
+    <div class="hero-tip"><img class="px-img" src="assets/logo.png" style="width:96px;height:96px;box-shadow:0 0 0 4px var(--ink)" alt=""><div class="bubble rbox">先讓我認識你的品牌！<small>— 小m總管</small></div></div>
+    <div class="proof">測試品牌：軟軟糖 QQgummy</div>
+  </div>
+  <div class="app px" data-active="brand">
+    <div class="toolbar"><button class="btn" id="brandFill">✦ 建立品牌檔案</button><span class="sp"></span><span class="lbl">試試看：點按鈕自動帶入</span></div>
+    <div class="brand-grid">
+      <div class="field"><div class="lbl">品牌名稱</div><div class="v" data-bf="軟軟糖 QQgummy"></div></div>
+      <div class="field"><div class="lbl">品牌標語</div><div class="v" data-bf="想事情時，嚼一顆。"></div></div>
+      <div class="field wide"><div class="lbl">定位</div><div class="v" data-bf="台灣在地水果與茶香軟糖，陪你度過需要轉換心情的小片刻。"></div></div>
+      <div class="field"><div class="lbl">受眾</div><div class="v" data-bf="25–35 歲上班族、學生；喜歡小確幸零食"></div></div>
+      <div class="field"><div class="lbl">語氣</div><div class="v" data-bf="溫暖、輕鬆、有一點俏皮"></div></div>
+      <div class="field wide"><div class="lbl">品牌色彩</div>
+        <div class="swatches"><span><i style="background:var(--coral)"></i>珊瑚橘 #FF8A73</span><span><i style="background:var(--pink)"></i>櫻花粉 #F7C8D9</span><span><i style="background:var(--blue)"></i>寶寶藍 #BBDCF5</span></div>
+      </div>
+    </div>
+    <div class="prod-row">
+      <div class="prod"><i class="pi" data-i="gummy"></i><div><b>台灣水果系列</b><small>芒果小花・紅心芭樂・荔枝玫瑰</small></div></div>
+      <div class="prod"><i class="pi" data-i="gummy" data-swap="c:b,C:B"></i><div><b>台灣茶系列</b><small>東方美人・高山烏龍・蜜香紅茶</small></div></div>
+      <div class="prod"><i class="pi" data-i="box"></i><div><b>每包 12 顆</b><small>NT$49</small></div></div>
+    </div>
+    <div class="toolbar" style="margin-top:14px">
+      <span class="lbl">用品牌語氣寫一句貼文：</span>
+      <div class="seg" id="toneSeg"><button class="on" data-tone="0">日常</button><button data-tone="1">聖誕檔期</button><button data-tone="2">新品上市</button></div>
+      <button class="btn sm blue" id="brandGen">AI 寫一句</button>
+    </div>
+    <div class="gen-box" id="brandOut"><span class="muted">按「AI 寫一句」，看看系統怎麼用軟軟糖的語氣說話。</span></div>
+  </div>
+  <aside class="notes">先在「設定 → 品牌檔案」建立定位、受眾、語氣與色彩。<b>點「建立品牌檔案」</b>自動帶入；再切換情境按「AI 寫一句」，示範語氣一致。</aside>
+</section>
+
+<!-- ======================= 10 今日總覽 ======================= -->
+<section class="slide mod bg-grid" data-id="overview" data-title="今日總覽">
+  <div class="mod-left">
+    <div class="kicker">廣告成效｜今日總覽</div>
+    <h2 class="big-title">打開就知道<br>今天要做什麼</h2>
+    <ul class="pts">
+      <li data-step="1">四張數字卡：廣告花費、ROAS、近 30 天貼文與互動、抽獎紀錄</li>
+      <li data-step="2">「廣告今天要注意」列出要處理的廣告與建議做法</li>
+      <li data-step="3">社群亮點：近 30 天互動最高的貼文</li>
+    </ul>
+    <div class="hero-tip"><canvas class="spr" data-who="ada" data-pose="point" data-face="determined"></canvas><div class="bubble rbox">不用自己翻報表，<br>我直接告訴你先處理哪一支！<small>— 艾黛・廣告分析師</small></div></div>
+  </div>
+  <div class="app px" data-active="overview">
+    <div class="ov-hero"><div class="d">12月2日星期三</div><h3>軟軟糖</h3><div>想事情時，嚼一顆。</div><i class="circle"></i><i class="circle s"></i></div>
+    <div class="kpis">
+      <div class="kpi"><div class="k">最近一期廣告花費</div><div class="v" data-count="36980" data-pre="NT$">NT$0</div><div class="s">2026-11-24 – 2026-11-30</div></div>
+      <div class="kpi"><div class="k">最近一期 ROAS</div><div class="v" data-count="5.86" data-dec="2" data-suf="x">0x</div><div class="s">購買 258 筆</div></div>
+      <div class="kpi"><div class="k">近 30 天貼文</div><div class="v" data-count="15">0</div><div class="s">總互動 26</div></div>
+      <div class="kpi"><div class="k">抽獎紀錄</div><div class="v" data-count="4">0</div><div class="s">上次 2026-12-02</div></div>
+    </div>
+    <div class="ov-row">
+      <div class="alert-card">
+        <div class="lbl">廣告今天要注意</div>
+        <h4><span id="alertN">6</span> 則廣告需要處理</h4>
+        <div style="font-size:15px">最急：261110_軟軟糖_活動_聖誕禮盒預購主視覺(圖框)（換素材）、SEM_產品字（先暫停）</div>
+        <div style="margin-top:8px"><button class="btn sm" id="alertToggle">展開清單</button><button class="btn sm white" data-jump="ads">看廣告分析 →</button></div>
+        <div class="alert-list" id="alertList"></div>
+      </div>
+      <div class="card-w">
+        <h4>社群亮點</h4>
+        <div class="lbl">近 30 天互動最高：</div>
+        <div style="font-size:20px">留言抽獎測試</div>
+        <div class="lbl">FB・互動 20</div>
+        <button class="btn sm white" data-jump="post" style="margin-top:8px">看社群數據 →</button>
+      </div>
+    </div>
+    <div class="card-w quick">
+      <h4>快速開始</h4>
+      <div class="chips">
+        <button class="btn sm white" data-jump="ads"><i class="pi" data-i="chart" style="--s:2"></i>匯入廣告報表</button>
+        <button class="btn sm white" data-jump="lottery"><i class="pi" data-i="gift" style="--s:2"></i>開一場抽獎</button>
+        <button class="btn sm white" data-jump="card"><i class="pi" data-i="card" style="--s:2"></i>做一張卡片</button>
+        <button class="btn sm white" data-jump="brand"><i class="pi" data-i="heart" style="--s:2"></i>更新品牌檔案</button>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">還原系統首頁。數字卡會跑動。<b>點「展開清單」</b>看 6 則廣告各自的建議；快速開始的按鈕都可以直接跳到對應功能。</aside>
+</section>
+
+<!-- ======================= 11 廣告分析 ======================= -->
+<section class="slide mod bg-grid" data-id="ads" data-title="廣告分析">
+  <div class="mod-left">
+    <div class="kicker">廣告成效｜廣告分析</div>
+    <h2 class="big-title">匯入報表，<br>自動找出該調整的廣告</h2>
+    <ul class="pts">
+      <li data-step="1">匯入 FB、IG、LINE、Google 各管道數據</li>
+      <li data-step="2">自動產出週報與月報：CTR、CPM、ROAS</li>
+      <li data-step="3">每支廣告判成加碼、換素材、先暫停…並附可能原因與驗證方式</li>
+      <li data-step="4">例：Reels ROAS 約 6，輪播約 1.4 → 預算移到短影音</li>
+    </ul>
+    <div class="note-sim">＊本頁數字為模擬數據</div>
+  </div>
+  <div class="app px" data-active="ads">
+    <div class="toolbar">
+      <button class="btn" id="adsImport"><i class="pi" data-i="chart" style="--s:2"></i>① 匯入報表</button>
+      <button class="btn blue" id="adsJudge" disabled>② 自動判斷</button>
+      <span class="sp"></span>
+      <div class="seg" id="adsPeriod"><button class="on" data-p="w">週報</button><button data-p="m">月報</button></div>
+    </div>
+    <div class="drop-zone" id="adsFiles"><span class="lbl">代理商 Google 試算表（分頁 F_ I_ L_ G_）尚未匯入</span></div>
+    <table class="px-t" id="adsTable">
+      <thead><tr><th>渠道</th><th>廣告名稱</th><th class="num">花費</th><th class="num">CTR</th><th class="num">ROAS</th><th>判斷</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="ads-bottom">
+      <div class="card-w"><h4>依版位看 ROAS <span class="lbl" id="adsKpiLine"></span></h4><div class="bars" id="adsBars"></div><div class="reco" id="adsReco" style="visibility:hidden">建議：把預算從「輪播」移到「Reels 短影音」</div></div>
+      <div class="card-w"><h4>為什麼這樣判斷？</h4><div class="why" id="adsWhy"><span class="muted">按「自動判斷」後，點表格任一列查看：觀察到的數字／可能原因／怎麼驗證。</span></div></div>
+    </div>
+  </div>
+  <aside class="notes">現場操作：<b>① 匯入報表</b> → 四個渠道的檔案進來；<b>② 自動判斷</b> → 每支廣告上標籤；點表格任一列看原因。右上可切週報/月報。</aside>
+</section>
+
+<!-- ======================= 12 從報表到行動 ======================= -->
+<section class="slide s-flow bg-grid" data-id="flow" data-title="從報表到行動" data-steps="5">
+  <div class="page-head">
+    <div class="kicker">核心流程</div>
+    <h2 class="big-title">從報表到行動：6 個步驟，一路追到做完、做好</h2>
+  </div>
+  <div class="flow-steps" id="flowSteps">
+    <button class="fstep" data-f="0">① 匯入報表<small>代理商試算表自動同步</small></button>
+    <button class="fstep" data-f="1">② 看懂<small>一句話報告・異常提醒</small></button>
+    <button class="fstep gap" data-f="2">③ 決定<small>每支廣告的判斷</small></button>
+    <button class="fstep gap" data-f="3">④ 交付代理商<small>AI 文案・素材・UTM</small></button>
+    <button class="fstep gap" data-f="4">⑤ 追蹤成效<small>處理看板・上線偵測</small></button>
+    <button class="fstep" data-f="5">⑥ 回報老闆<small>一頁週報・預算建議</small></button>
+  </div>
+  <div class="gap-label"><i></i>藍色＝代理商報表和儀表板都沒有做、由小m總管補上的「判斷、交代、追蹤」</div>
+  <div class="flow-detail px" id="flowDetail">
+    <div class="fd-left"><h3 id="fdTitle"></h3><p id="fdText"></p><div id="fdTags"></div></div>
+    <div class="fd-demo" id="fdDemo"></div>
+  </div>
+  <aside class="notes">按 → 依序走過 6 步，也可以直接點步驟。重點是中間三步：<b>判斷、交代、追蹤</b>。④ 可按「AI 寫 3 版」與「一鍵寄出」；⑤ 看板可拖曳，按「模擬兩週後」示範自動回到待處理；⑥ 可拉預算。</aside>
+</section>
+
+<!-- ======================= 13 排程發文＋社群數據 ======================= -->
+<section class="slide mod bg-grid" data-id="post" data-title="排程發文">
+  <div class="mod-left">
+    <div class="kicker">社群經營工具｜排程發文＋社群數據</div>
+    <h2 class="big-title">寫一次，<br>三個平台一起發</h2>
+    <ul class="pts">
+      <li data-step="1">同一份文案排程到 FB、IG、Threads，也能排短影音</li>
+      <li data-step="2">發出後自動回填觀看、按讚、留言</li>
+      <li data-step="3">在「社群數據」統一查看各平台成效</li>
+    </ul>
+    <div class="hero-tip"><canvas class="spr" data-who="moli" data-pose="wave" data-face="happy"></canvas><div class="bubble rbox">不用一個一個登入，<br>一次排好！<small>— 茉莉・社群經理</small></div></div>
+    <div class="proof">實測：11/30 三平台同步發文成功</div>
+  </div>
+  <div class="app px" data-active="post">
+    <div class="compose">
+      <textarea id="postText">聖誕禮盒預購開跑！
+台灣水果＋台灣茶，一盒裝進 6 種口味。想事情時，嚼一顆。#軟軟糖 #聖誕交換禮物</textarea>
+      <div>
+        <span class="plat on" data-plat="fb">FB 粉專</span><span class="plat on" data-plat="ig">IG</span><span class="plat on" data-plat="th">Threads</span>
+        <span class="plat" data-plat="reel">＋短影音</span>
+        <span class="lbl" style="margin-left:8px">發佈時間 12/05（五）20:00</span>
+        <button class="btn" id="postGo" style="float:right">排程發佈</button>
+      </div>
+    </div>
+    <div class="phones" id="phones"></div>
+    <table class="px-t stats-t" id="postStats">
+      <thead><tr><th>社群數據（近 30 天）</th><th class="num">貼文</th><th class="num">觀看</th><th class="num">按讚</th><th class="num">留言</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <aside class="notes">文案可以現場改。<b>按「排程發佈」</b>→ 三個平台預覽同步更新 → 已發佈 → 數據自動回填。</aside>
+</section>
+
+<!-- ======================= 14 活動抽獎 ======================= -->
+<section class="slide mod bg-grid" data-id="lottery" data-title="活動抽獎">
+  <div class="mod-left">
+    <div class="kicker">社群經營工具｜活動抽獎</div>
+    <h2 class="big-title">留言抽獎，<br>條件設好一鍵完成</h2>
+    <ul class="pts">
+      <li data-step="1">貼上 FB 或 Threads 貼文連結</li>
+      <li data-step="2">設定關鍵字、標記人數、截止時間、同一人只算一次</li>
+      <li data-step="3">一鍵抽出正取與備取</li>
+      <li data-step="4">留下紀錄和亂數種子，結果公開透明</li>
+    </ul>
+    <div class="hero-tip"><canvas class="spr" data-who="lele" data-pose="hero" data-face="happy"></canvas><div class="bubble rbox">公平公開，<br>一鍵抽出！<small>— 樂樂・活動企劃</small></div></div>
+    <div class="proof">實測：17 則留言篩出 13 則符合資格</div>
+  </div>
+  <div class="app px" data-active="lottery">
+    <div class="lot">
+      <div class="cfg">
+        <div class="f"><div class="lbl">貼文連結</div><input value="https://www.facebook.com/qqgummy/posts/1202" aria-label="貼文連結"></div>
+        <div class="f"><div class="lbl">關鍵字</div><input id="lotKw" value="想吃" aria-label="關鍵字"></div>
+        <div class="f"><div class="lbl">至少標記人數</div><input id="lotTag" value="1" aria-label="標記人數"></div>
+        <div class="f"><div class="lbl">截止時間</div><input value="2026/12/10 23:59" aria-label="截止時間"></div>
+        <div class="f"><span class="toggle on" id="lotUnique"><span class="sw"></span>同一人只算一次</span></div>
+        <div class="f"><div class="lbl">正取／備取</div><input value="2 ／ 2" aria-label="名額"></div>
+        <div class="f"><div class="lbl">亂數種子（公開）</div><input id="lotSeed" value="QQ-20261202" aria-label="亂數種子"></div>
+        <div><button class="btn sm blue" id="lotLoad">① 讀取留言</button><button class="btn sm" id="lotFilter" disabled>② 篩選</button></div>
+        <div><button class="btn" id="lotDraw" disabled>③ 一鍵抽獎</button></div>
+      </div>
+      <div>
+        <div class="toolbar"><span class="lot-count" id="lotCount">尚未讀取留言</span><span class="sp"></span><button class="btn sm white" id="lotRedo" disabled>用同一個種子再抽一次</button></div>
+        <div class="comments" id="lotList"></div>
+        <div class="lot-res" id="lotRes"></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">依序按 <b>① 讀取留言 → ② 篩選 → ③ 一鍵抽獎</b>。17 則篩出 13 則。再按「用同一個種子再抽一次」，結果完全一樣 → 證明公開透明。種子可以現場改。</aside>
+</section>
+
+<!-- ======================= 15 LINE 回覆 ======================= -->
+<section class="slide mod bg-grid" data-id="line" data-title="LINE 回覆">
+  <div class="mod-left">
+    <div class="kicker">社群經營工具｜LINE 回覆</div>
+    <h2 class="big-title">顧客訊息集中處理，<br>常見問題自動回</h2>
+    <ul class="pts">
+      <li data-step="1">收件匣分成待處理、已處理、已結案</li>
+      <li data-step="2">FAQ 關鍵字自動回覆，可以個別開關</li>
+      <li data-step="3">常用回覆模板＋顧客備註，換人接手也看得懂</li>
+    </ul>
+    <div class="hero-tip"><canvas class="spr" data-who="qing" data-pose="wave" data-face="smile"></canvas><div class="bubble rbox">常見問題我秒回，<br>其他的交給真人！<small>— 小晴・客服專員</small></div></div>
+    <div class="proof">實測：打「芒果小花」→ 自動回覆產品說明</div>
+  </div>
+  <div class="app px" data-active="line">
+    <div class="line-ui">
+      <div>
+        <div class="inbox" style="height:430px">
+          <div class="tabs" id="lineTabs"><button class="on" data-s="todo">待處理</button><button data-s="done">已處理</button><button data-s="closed">已結案</button></div>
+          <div class="lst" id="lineList"></div>
+        </div>
+        <div class="faq" id="lineFaq"></div>
+      </div>
+      <div class="chat">
+        <div class="ch-h"><span id="lineWho">林小姐</span><small id="lineNote">備註：常客，喜歡茶系列</small></div>
+        <div class="msgs" id="lineMsgs"></div>
+        <div class="qchips" id="lineChips"></div>
+        <div class="inp"><input id="lineInput" placeholder="扮演顧客輸入訊息…（例如：芒果小花）"><button class="btn sm" id="lineSend">送出</button></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">扮演顧客：<b>點「芒果小花」</b>→ 自動回覆。再點「我要退貨」→ 沒有 FAQ，進待處理並附模板。可以把 FAQ 開關關掉示範。</aside>
+</section>
+
+<!-- ======================= 16 卡片＋問卷 ======================= -->
+<section class="slide mod bg-grid" data-id="card" data-title="卡片與問卷">
+  <div class="mod-left">
+    <div class="kicker">社群經營工具｜卡片製作＋問卷生成</div>
+    <h2 class="big-title">素材和顧客回饋，<br>都能快速產出</h2>
+    <ul class="pts">
+      <li data-step="1">卡片製作：品牌色＋模板做出節慶賀卡、優惠券</li>
+      <li data-step="2">做好的圖可以直接發成貼文，或帶回廣告交付單</li>
+      <li data-step="3">問卷生成：一鍵建立試吃回饋、口味調查</li>
+      <li data-step="4">回覆自動進試算表，直接回饋給產品開發</li>
+    </ul>
+    <div class="hero-tip"><canvas class="spr" data-who="shaka" data-pose="wave" data-face="wink"></canvas><div class="bubble rbox">沒有設計師？<br>我就是！<small>— 夏卡・視覺設計師</small></div></div>
+  </div>
+  <div class="app px" data-active="card">
+    <div class="tabs-top" id="cardTabs"><button class="on" data-t="maker">卡片製作</button><button data-t="form">問卷生成</button></div>
+    <div id="tabMaker" class="card-maker">
+      <div class="cm-ctrl">
+        <div><div class="lbl">模板</div><div class="tpls" id="cmTpl"><button data-tpl="xmas" class="on">聖誕賀卡</button><button data-tpl="coupon">優惠券</button><button data-tpl="new">新品上市</button></div></div>
+        <div><div class="lbl">主標</div><input id="cmTitle" value="聖誕快樂"></div>
+        <div><div class="lbl">副標</div><input id="cmSub" value="想事情時，嚼一顆。"></div>
+        <div><div class="lbl">品牌色</div><div class="cols-pick" id="cmColor"><button style="background:var(--pink)" data-c="var(--pink)" class="on" aria-label="櫻花粉"></button><button style="background:var(--coral)" data-c="var(--coral)" aria-label="珊瑚橘"></button><button style="background:var(--blue)" data-c="var(--blue)" aria-label="寶寶藍"></button></div></div>
+        <div><button class="btn sm white" id="cmUndo">↶ 上一步</button><button class="btn sm white" id="cmRedo">↷ 重做</button><button class="btn sm white" id="cmReset">回預設</button></div>
+        <div><button class="btn sm" id="cmPost">發成貼文</button><button class="btn sm blue" id="cmBack">帶回交付單</button></div>
+      </div>
+      <div class="preview" id="cmPreview">
+        <div class="pv-bg"></div>
+        <div class="pv-in"><span class="pv-tag" id="pvTag">聖誕賀卡</span><div class="pv-art" id="pvArt"></div><div class="pv-t" id="pvT"></div><div class="pv-s" id="pvS"></div><div id="pvExtra"></div><div class="pv-foot">軟軟糖 QQgummy</div></div>
+      </div>
+    </div>
+    <div id="tabForm" class="form-ui" style="display:none">
+      <div>
+        <div class="toolbar"><button class="btn" id="fmCreate">一鍵建立試吃回饋表單</button></div>
+        <div class="gform" id="gform"><div class="gh"><b>（尚未建立）</b><span class="lbl">按上方按鈕建立 Google 表單</span></div></div>
+      </div>
+      <div>
+        <div class="toolbar"><button class="btn blue" id="fmResp" disabled>模擬收到 5 筆回覆</button></div>
+        <div class="sheet"><div class="sh-h"><i></i>試吃回饋（Google 試算表）</div>
+          <table><thead><tr><th>時間</th><th>最喜歡</th><th>甜度</th><th>回購</th></tr></thead><tbody id="fmRows"></tbody></table>
+        </div>
+        <div class="card-w" style="margin-top:12px"><h4>最喜歡的口味</h4><div class="bars" id="fmBars"></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">卡片製作：切模板、改字、換品牌色，可以上一步／重做／回預設。<b>切到「問卷生成」</b>：一鍵建立表單 → 模擬回覆 → 試算表和長條圖即時更新。</aside>
+</section>
+
+<!-- ======================= 17 市場情報＋連線 ======================= -->
+<section class="slide mod bg-grid" data-id="intel" data-title="市場情報與連線">
+  <div class="mod-left">
+    <div class="kicker">社群經營工具＋設定</div>
+    <h2 class="big-title">市場情報<br>與連線設定</h2>
+    <ul class="pts">
+      <li data-step="1">市場情報：每天整理業界消息，挑出可以發文的題材</li>
+      <li data-step="2">一鍵把題材轉成貼文草稿</li>
+      <li data-step="3">連線設定：各平台串接狀態一目了然</li>
+    </ul>
+    <div class="hero-tip"><canvas class="spr" data-who="wei" data-pose="point" data-face="wink"></canvas><div class="bubble rbox">趨勢跟回饋，<br>我都幫你抓到！<small>— 薇薇・市場研究員</small></div></div>
+  </div>
+  <div class="app px" data-active="intel">
+    <div class="intel">
+      <div>
+        <div class="toolbar"><b style="font-weight:400;font-size:20px">今日市場情報</b><span class="sp"></span><span class="tag yellow">示範內容</span></div>
+        <div class="news" id="newsList"></div>
+      </div>
+      <div>
+        <div class="toolbar"><b style="font-weight:400;font-size:20px">連線設定</b><span class="sp"></span><button class="btn sm blue" id="connCheck">重新檢查</button></div>
+        <div class="conns" id="connList"></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">情報卡片上的<b>「轉成貼文」</b>會把題材帶進排程發文頁。右邊「重新檢查」會逐一檢查串接狀態；廣告帳號目前仍是模擬資料。</aside>
+</section>
+
+<!-- ======================= 18 一週情境 ======================= -->
+<section class="slide s-week bg-grid" data-id="week" data-title="一週情境 Demo" data-steps="8">
+  <div class="page-head">
+    <div class="kicker">實際操作</div>
+    <h2 class="big-title">Demo：小安在聖誕禮盒檔期的一週</h2>
+  </div>
+  <div class="cols">
+    <div class="quest" id="questList"></div>
+    <div class="qdetail rbox" id="questDetail"></div>
+  </div>
+  <aside class="notes">按 → 一天一天往下走（也可以直接點）。每一天右下有「前往功能」，可以跳到對應頁現場操作。</aside>
+</section>
+
+<!-- ======================= 19 導入前後 ======================= -->
+<section class="slide s-after bg-grid" data-id="after" data-title="導入前後" data-steps="1">
+  <div class="page-head">
+    <div class="kicker">導入前 vs 導入後</div>
+    <h2 class="big-title">小安終於有時間包貨、出貨了</h2>
+  </div>
+  <div class="cols">
+    <div>
+      <div class="ba-switch" id="baSwitch"><button class="on" data-ba="before">導入前</button><button data-ba="after">導入後</button></div>
+      <div class="scene-mini" id="baScene">
+        <div class="fl"></div>
+        <div class="belt"></div>
+        <div class="ship" style="animation-delay:0s"><i class="pi" data-i="box" style="--s:6"></i></div>
+        <div class="ship" style="animation-delay:-1s"><i class="pi" data-i="box" style="--s:6"></i></div>
+        <div class="ship" style="animation-delay:-2s"><i class="pi" data-i="box" style="--s:6"></i></div>
+        <div class="mini-clouds">
+          <div class="thought rbox on" style="left:20px; top:40px">報表看不完…</div>
+          <div class="thought rbox on" style="left:300px; top:30px">三個平台還沒發</div>
+          <div class="thought rbox on" style="left:330px; top:150px">LINE 99+</div>
+          <div class="thought rbox on" style="left:30px; top:170px">抽獎怎麼對…</div>
+        </div>
+        <div class="done-badge">今日已出貨 ✓ 38 箱</div>
+        <div class="helpers" id="baHelpers"></div>
+        <canvas class="spr main" id="anBA" data-who="an" data-face="stress" data-pose="busy"></canvas>
+      </div>
+    </div>
+    <table class="ba-table before" id="baTable"></table>
+  </div>
+  <aside class="notes"><b>點「導入後」</b>切換：左邊小安從手忙腳亂變成輸送帶出貨；右邊每一列對照導入前後。</aside>
+</section>
+
+<!-- ======================= 20 客群＋導入方式 ======================= -->
+<section class="slide s-target bg-grid" data-id="target" data-title="適合導入的企業">
+  <div class="page-head">
+    <div class="kicker">適合導入的企業</div>
+    <h2 class="big-title">選擇你的角色：誰最需要小m總管？</h2>
+  </div>
+  <div class="cols">
+    <div class="persona">
+      <div class="pcard rbox sel" data-step="1"><span class="tag coral ph">第一階段 ★</span><canvas class="spr" data-who="an" data-face="determined"></canvas><h4>品牌方行銷人</h4><p>1–3 人行銷團隊，廣告交給代理商，每週要看報表、向老闆回報</p><div class="need">需要：快速看懂數據、決定這週要做什麼</div></div>
+      <div class="pcard rbox" data-step="2"><span class="tag blue ph">下一階段</span><canvas class="spr" data-who="moli" data-face="smile" data-nocape="1"></canvas><h4>小型電商／自有品牌</h4><p>自己或小額委託投放，有官網和節慶檔期</p><div class="need">需要：判斷素材、自己做素材、UTM 追官網</div></div>
+      <div class="pcard rbox" data-step="3"><span class="tag pink ph">決策者</span><canvas class="spr" data-who="ada" data-face="smile" data-nocape="1"></canvas><h4>行銷主管／老闆</h4><p>不看細項，只要結論和預算建議</p><div class="need">需要：一頁週報、下期預算分配</div></div>
+    </div>
+    <div class="howto">
+      <div class="h px" data-step="4"><i class="pi" data-i="laptop"></i><b>網頁開啟即可</b>以企業自己的 Google 帳號登入，不用安裝軟體</div>
+      <div class="h px" data-step="5"><i class="pi" data-i="form"></i><b>資料來源</b>代理商 Google 試算表（F_ I_ L_ G_ 分頁），也能匯入自家後台報表</div>
+      <div class="h px" data-step="6"><i class="pi" data-i="box"></i><b>資料放在哪裡</b>企業自己的 Google 試算表，不存到外部伺服器</div>
+      <div class="h px" data-step="7"><i class="pi" data-i="star"></i><b>AI 功能</b>用 Gemini 寫廣告文案；無法使用時自動改用範本</div>
+    </div>
+  </div>
+  <aside class="notes">第一階段先鎖定「品牌方行銷人」；小型電商列為下一階段。導入不改變和代理商的合作方式，只要報表在 Google 試算表就能開始。</aside>
+</section>
+
+<!-- ======================= 21 試用與驗證 ======================= -->
+<section class="slide s-trial bg-grid" data-id="trial" data-title="4 週免費試用" data-steps="5">
+  <div class="page-head">
+    <div class="kicker">合作提案</div>
+    <h2 class="big-title">4 週免費試用：一起驗證能省下多少時間</h2>
+  </div>
+  <div class="road" id="road">
+    <div class="path"></div>
+    <canvas class="spr walker" id="roadWalker" data-who="an" data-face="happy" data-pose="wave"></canvas>
+    <div class="stop" style="left:0"><div class="flagp"><i class="pi" data-i="flag"></i></div><div class="box px"><b>第 0 週</b>提供代理商報表連結與目標（例如 ROAS），我們完成設定，並記錄目前每週整理報表的時間</div></div>
+    <div class="stop" style="left:410px"><div class="flagp"><i class="pi" data-i="flag" data-swap="c:p"></i></div><div class="box px"><b>第 1–2 週</b>行銷人照平常工作，改用工作台看報表、交代代理商；每週收集回饋</div></div>
+    <div class="stop" style="left:820px"><div class="flagp"><i class="pi" data-i="flag" data-swap="c:b"></i></div><div class="box px"><b>第 3–4 週</b>開啟每日 Email 提醒與一頁週報，由老闆實際使用</div></div>
+    <div class="stop" style="left:1190px"><div class="flagp"><i class="pi" data-i="star"></i></div><div class="box px"><b>試用結束</b>用下面的指標一起檢視成果，再決定是否繼續</div></div>
+  </div>
+  <div class="metrics">
+    <div class="metric rbox" data-step="4"><b>省下整理報表的時間</b>每週整理報表、寫回報的小時數<small>試用前 1 週 vs 試用後期</small></div>
+    <div class="metric rbox" data-step="4"><b>更早發現問題</b>問題出現到有人處理的天數<small>Email 提醒日 vs 交付單寄出日</small></div>
+    <div class="metric rbox" data-step="4"><b>交代更完整</b>交付單一次到位比例、來回溝通次數<small>試用前後的交代紀錄</small></div>
+    <div class="metric rbox" data-step="5"><b>改了有人追</b>看板「完成」比例、有觀察成效紀錄的比例<small>試用期間統計</small></div>
+    <div class="metric rbox" data-step="5"><b>廣告對得上官網</b>有 UTM 紀錄的廣告比例<small>試用開始 vs 結束</small></div>
+    <div class="metric rbox" data-step="5"><b>老闆決策更快</b>預算建議到老闆同意的天數<small>試用前後的預算流程</small></div>
+  </div>
+  <aside class="notes">每按 → 小安往前走一站。目前成果來自示範資料，<b>我們不先承諾數字</b>，而是和企業一起用這 6 個指標在試用期驗證。</aside>
+</section>
+
+<!-- ======================= 22 成果與下一步 ======================= -->
+<section class="slide s-status bg-grid" data-id="status" data-title="成果與下一步">
+  <div class="page-head">
+    <div class="kicker">收尾</div>
+    <h2 class="big-title">目前成果、限制與下一步</h2>
+  </div>
+  <div class="cols">
+    <div class="ach rbox" data-step="1">
+      <h3><i class="pi" data-i="star"></i>已完成</h3>
+      <div class="it"><i class="pi" data-i="check"></i>FB、IG、Threads 同步發文</div>
+      <div class="it"><i class="pi" data-i="check"></i>留言抽獎（含亂數種子紀錄）</div>
+      <div class="it"><i class="pi" data-i="check"></i>問卷生成，回覆自動進試算表</div>
+      <div class="it"><i class="pi" data-i="check"></i>LINE FAQ 自動回覆</div>
+      <div class="it"><i class="pi" data-i="check"></i>「從報表到行動」主線全部可用</div>
+    </div>
+    <div class="ach lim rbox" data-step="2">
+      <h3><i class="pi" data-i="bolt"></i>目前限制</h3>
+      <div class="it"><i class="pi" data-i="cross"></i>部分平台串接還在完成中</div>
+      <div class="it"><i class="pi" data-i="cross"></i>廣告數據目前是模擬資料，尚未接上真實廣告帳號</div>
+      <div class="it"><i class="pi" data-i="cross"></i>判斷門檻需要用真實數據調整</div>
+    </div>
+    <div class="ach next rbox" data-step="3">
+      <h3><i class="pi" data-i="flag"></i>下一步</h3>
+      <div class="it"><i class="pi" data-i="check" data-swap="b:c"></i>接上真實廣告帳號</div>
+      <div class="it"><i class="pi" data-i="check" data-swap="b:c"></i>多人權限分工</div>
+      <div class="it"><i class="pi" data-i="check" data-swap="b:c"></i>多品牌切換管理</div>
+      <div class="it"><i class="pi" data-i="check" data-swap="b:c"></i>「數據尚未結算」標示、代理商對帳</div>
+      <div class="it"><i class="pi" data-i="check" data-swap="b:c"></i>免費小工具版：丟進報表馬上得到建議</div>
+    </div>
+  </div>
+  <div class="ask-bar" data-step="4"><i class="pi" data-i="gift" style="--s:5"></i><div>邀請企業提供一個真實品牌，一起免費試用 4 週<small>不改變你和代理商的合作方式・資料留在你自己的雲端硬碟</small></div></div>
+  <aside class="notes">誠實說明限制：廣告數據目前是模擬資料。最後提出我們的請求：<b>一個真實品牌、4 週免費試用</b>。</aside>
+</section>
+
+<!-- ======================= 23 謝謝 ======================= -->
+<section class="slide s-end" data-id="end" data-title="謝謝聆聽">
+  <div class="sky-cloud" style="top:120px; --s:6; animation-duration:40s; animation-delay:-12s"><i class="pi" data-i="cloud"></i></div>
+  <div class="sky-cloud" style="top:300px; --s:4; animation-duration:55s; animation-delay:-40s"><i class="pi" data-i="cloud"></i></div>
+  <img class="logo-s" src="assets/logo.png" alt="小m總管">
+  <div class="clear">MISSION CLEAR!</div>
+  <h1>謝謝聆聽</h1>
+  <div class="tag-line">行銷的事，交給<span class="hl-c">小m總管</span></div>
+  <div class="qa px">Q&amp;A<div class="qr">QR</div>[聯絡方式或 Demo 影片 QR code]</div>
+  <div class="lineup" id="lineup"></div>
+  <aside class="notes">Q&amp;A。右上角換成聯絡方式或 Demo 影片 QR code。</aside>
+</section>
+
+<!-- ======================= HUD ======================= -->
+<canvas id="wipe" width="1600" height="900"></canvas>
+<div id="toast"></div>
+<div id="notes"></div>
+<div class="overlay" id="ovGrid"><div class="panel px"><h3>跳到某一頁</h3><div class="grid-list" id="gridList"></div></div></div>
+<div class="overlay" id="ovHelp"><div class="panel px">
+  <h3>操作說明</h3>
+  <table class="keys">
+    <tr><td><kbd>→</kbd> <kbd>空白鍵</kbd> <kbd>PageDown</kbd></td><td>下一步／下一頁（每頁有漸進式內容）</td></tr>
+    <tr><td><kbd>←</kbd> <kbd>PageUp</kbd></td><td>上一步／上一頁</td></tr>
+    <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>第一頁／最後一頁</td></tr>
+    <tr><td><kbd>G</kbd></td><td>頁面總覽（跳頁）</td></tr>
+    <tr><td><kbd>N</kbd></td><td>顯示／隱藏講者備忘</td></tr>
+    <tr><td><kbd>F</kbd></td><td>全螢幕</td></tr>
+    <tr><td><kbd>R</kbd></td><td>重新播放本頁互動</td></tr>
+    <tr><td><kbd>?</kbd> <kbd>Esc</kbd></td><td>開關說明</td></tr>
+  </table>
+  <p class="muted" style="font-size:18px">頁面中的按鈕都可以直接點擊操作；下方進度條也可以點擊跳頁。</p>
+</div></div>
+<div id="hud">
+  <div class="brand"><img src="assets/logo.png" alt=""><span>小m總管</span>　<b id="hudTitle"></b></div>
+  <div class="bar" id="hudBar"></div>
+  <div class="steps" id="hudSteps"></div>
+  <button class="hbtn" id="hudPrev" title="上一步">◀</button>
+  <div class="count" id="hudCount"></div>
+  <button class="hbtn" id="hudNext" title="下一步">▶</button>
+  <button class="hbtn" id="hudGrid" title="總覽 (G)">▦</button>
+  <button class="hbtn" id="hudNotes" title="講者備忘 (N)">✎</button>
+  <button class="hbtn" id="hudFull" title="全螢幕 (F)">⛶</button>
+  <button class="hbtn" id="hudHelp" title="說明 (?)">?</button>
+</div>
+</div>
+
+<script src="js/pixel.js"></script>
+<script src="js/deck.js"></script>
+<script src="js/demos.js"></script>
+</body>
+</html>
