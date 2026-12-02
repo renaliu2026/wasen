@@ -304,7 +304,7 @@ const price = value => 'NT$' + currency.format(value);
 const icons = () => window.lucide?.createIcons();
 const storageKey = 'wa-sen-cart-v1';
 // Google Apps Script 網頁應用程式網址（部署後貼上，結尾為 /exec）。留空則維持模擬結帳。
-const ORDER_ENDPOINT = '';
+const ORDER_ENDPOINT = 'https://script.google.com/macros/s/AKfycby0-cVEfzhcPxvGFYdCqOv9OKNMTdUaLGX15xYgCV7QU6PtfJAA71U8dv6YRqNA44ru/exec';
 const cart = new Map();
 let previousFocus;
 let toastTimer;
